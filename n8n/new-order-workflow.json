@@ -1,0 +1,19 @@
+{
+  "name": "Restaurant: order to Google Sheets and WhatsApp offer",
+  "nodes": [
+    {"id":"1","name":"New order","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[0,0],"webhookId":"plateqr-order","parameters":{"httpMethod":"POST","path":"plateqr-order","authentication":"headerAuth","options":{}}},
+    {"id":"2","name":"Is it a new order?","type":"n8n-nodes-base.if","typeVersion":2,"position":[220,0],"parameters":{"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"loose"},"conditions":[{"id":"a","leftValue":"={{ $json.body.event }}","rightValue":"order.created","operator":{"type":"string","operation":"equals"}}],"combinator":"and"},"options":{}}},
+    {"id":"3","name":"Save in Google Sheets","type":"n8n-nodes-base.googleSheets","typeVersion":4.5,"position":[440,-80],"parameters":{"operation":"append","documentId":{"__rl":true,"mode":"url","value":"PASTE_YOUR_GOOGLE_SHEET_LINK"},"sheetName":{"__rl":true,"mode":"name","value":"Orders"},"columns":{"mappingMode":"defineBelow","value":{"Order":"={{ $json.body.order }}","Date":"={{ $json.body.date }}","Type":"={{ $json.body.type }}","Table":"={{ $json.body.table }}","Items":"={{ $json.body.items }}","Total":"={{ $json.body.total }}","Offers":"={{ $json.body.offers }}"}},"options":{}}},
+    {"id":"4","name":"Clear yes to offers?","type":"n8n-nodes-base.if","typeVersion":2,"position":[660,-80],"parameters":{"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"loose"},"conditions":[{"id":"b","leftValue":"={{ $('New order').item.json.body.offers }}","rightValue":"Yes","operator":{"type":"string","operation":"equals"}},{"id":"c","leftValue":"={{ $('New order').item.json.body.offerText }}","rightValue":"","operator":{"type":"string","operation":"notEmpty","singleValue":true}}],"combinator":"and"},"options":{}}},
+    {"id":"5","name":"Wait 2 hours","type":"n8n-nodes-base.wait","typeVersion":1.1,"position":[880,-160],"webhookId":"plateqr-wait","parameters":{"amount":2,"unit":"hours"}},
+    {"id":"6","name":"Send WhatsApp offer","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[1100,-160],"parameters":{"method":"POST","url":"https://graph.facebook.com/v23.0/PASTE_PHONE_NUMBER_ID/messages","authentication":"genericCredentialType","genericAuthType":"httpHeaderAuth","sendBody":true,"specifyBody":"json","jsonBody":"={{ JSON.stringify({ messaging_product: 'whatsapp', to: '91' + $('New order').item.json.body.phone, type: 'template', template: { name: 'next_visit_offer', language: { code: 'en' }, components: [{ type: 'body', parameters: [{ type: 'text', text: $('New order').item.json.body.offerText }] }] } }) }}","options":{}}}
+  ],
+  "connections": {
+    "New order":{"main":[[{"node":"Is it a new order?","type":"main","index":0}]]},
+    "Is it a new order?":{"main":[[{"node":"Save in Google Sheets","type":"main","index":0}]]},
+    "Save in Google Sheets":{"main":[[{"node":"Clear yes to offers?","type":"main","index":0}]]},
+    "Clear yes to offers?":{"main":[[{"node":"Wait 2 hours","type":"main","index":0}]]},
+    "Wait 2 hours":{"main":[[{"node":"Send WhatsApp offer","type":"main","index":0}]]}
+  },
+  "settings": {"executionOrder":"v1"}, "active": false
+}

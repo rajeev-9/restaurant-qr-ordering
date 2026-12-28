@@ -1,0 +1,10 @@
+{
+  "name": "Restaurant: STOP reply turns offers off",
+  "nodes": [
+    {"id":"1","name":"WhatsApp message","type":"n8n-nodes-base.whatsAppTrigger","typeVersion":1,"position":[0,0],"webhookId":"plateqr-stop","parameters":{"updates":["messages"],"options":{}}},
+    {"id":"2","name":"Says STOP?","type":"n8n-nodes-base.if","typeVersion":2,"position":[220,0],"parameters":{"conditions":{"options":{"caseSensitive":false,"leftValue":"","typeValidation":"loose"},"conditions":[{"id":"a","leftValue":"={{ ($json.messages?.[0]?.text?.body || '').trim().toUpperCase() }}","rightValue":"STOP","operator":{"type":"string","operation":"equals"}}],"combinator":"and"},"options":{}}},
+    {"id":"3","name":"Turn offers off","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[440,0],"parameters":{"method":"POST","url":"https://PASTE_YOUR_WEBSITE/api/hooks/optout","authentication":"genericCredentialType","genericAuthType":"httpHeaderAuth","sendBody":true,"specifyBody":"json","jsonBody":"={{ JSON.stringify({ phone: $json.messages[0].from }) }}","options":{}}}
+  ],
+  "connections": {"WhatsApp message":{"main":[[{"node":"Says STOP?","type":"main","index":0}]]},"Says STOP?":{"main":[[{"node":"Turn offers off","type":"main","index":0}]]}},
+  "settings": {"executionOrder":"v1"}, "active": false
+}

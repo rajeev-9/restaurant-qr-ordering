@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17110d">
+<title>Live demo: customer, kitchen and manager</title>
+<meta name="description" content="See one order move through the restaurant.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="demo"><header><h1>One order, three screens</h1><p>Order on the phone. Watch it reach the kitchen and the manager.</p><nav><a href="index.html">Restaurant website</a><a href="manager.html?demo=manager#qr">Table QR codes</a><a href="manager.html?demo=manager">Manager, full screen</a><button id="reset">Start again</button></nav></header>
+<main><section><h2>Customer, Table 7</h2><iframe title="Customer phone" src="order.html?t=demotable07"></iframe></section><section><h2>Kitchen</h2><iframe title="Kitchen" src="kitchen.html?demo=kitchen"></iframe></section><section class="w"><h2>Manager</h2><iframe title="Manager" src="manager.html?demo=manager"></iframe></section></main><script type="module" src="js/demo.js"></script></body></html>

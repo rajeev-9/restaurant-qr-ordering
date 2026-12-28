@@ -21,7 +21,7 @@ Each restaurant gets its own copy of the server.
 ## 2. Set up the restaurant
 1. Open `/manager.html` and log in with `OWNER_LOGIN` and `OWNER_PASSWORD`.
 2. **Settings:** name, address, timing, UPI ID, GST number, delivery charge, offer.
-3. **Menu:** three sample dishes are there. Edit or remove them and add the real menu. Toppings go one per line: `Extra cheese 40`. A photo link must start with https://.
+3. **Menu:** three sample dishes are there. Edit or remove them and add the real menu. Toppings go one per line: `Extra cheese 40`. Press **Upload photo** in a dish to add its picture from the gallery or camera; it is made smaller by itself. Photos are saved in the data folder, so include that whole folder in the backup.
 4. **QR codes:** set the number of tables, print, and put each card on its table. Scan every card once.
 5. **Settings > Staff logins:** make one login each for kitchen, waiters and managers.
 6. Kitchen: open `/kitchen.html` on a tablet, press **Turn on sound**, and keep the screen on.

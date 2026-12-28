@@ -16,7 +16,7 @@ These logins exist only in demo mode.
 - **Table ordering:** a secret QR code per table, toppings, veg filter, notes, live total
 - **Order number and tracking:** accepted, preparing, ready, served
 - **Kitchen screen:** new-order sound, late-order warning, sold-out switch
-- **Manager:** tables, bills, payments, waiter calls, menu, QR card printing, reports, Excel export
+- **Manager:** tables, bills, payments, waiter calls, menu with photo upload, QR card printing, reports, Excel export
 - **Takeaway and delivery** from the restaurant's own website
 - **n8n automation:** every order in Google Sheets; WhatsApp offer only with the customer's permission
 - **Payments:** cash, card, UPI with UTR check, optional Razorpay

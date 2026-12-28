@@ -14,7 +14,8 @@ if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 const env = process.env, PORT = Number(env.PORT || 3000), DEMO = env.DEMO === '1';
 const pub = path.join(root, 'public');
 const dataDir = path.resolve(root, env.DATA_DIR || 'data');
-fs.mkdirSync(dataDir, { recursive: true });
+const photoDir = path.join(dataDir, 'uploads');
+fs.mkdirSync(photoDir, { recursive: true });
 
 const db = new DatabaseSync(path.join(dataDir, DEMO ? 'demo.db' : 'app.db'));
 db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;
@@ -33,10 +34,11 @@ let version = Date.now();
 const state = { tenants: {} };
 for (const r of db.prepare('SELECT slug,body FROM tenant').all()) state.tenants[r.slug] = JSON.parse(r.body);
 
+const savePhoto = b64 => { const name = newId(20) + '.jpg'; fs.writeFileSync(path.join(photoDir, name), Buffer.from(b64, 'base64')); return 'uploads/' + name; };
 const jobs = [];
 function run(fn, req) {
   const touched = new Set(), emitted = [];
-  const ctx = { now: Date.now(), demo: DEMO, id: newId, hash, verify, baseUrl: baseUrl(req), touch: s => touched.add(s), emit: j => emitted.push(j) };
+  const ctx = { now: Date.now(), demo: DEMO, id: newId, hash, verify, savePhoto, baseUrl: baseUrl(req), touch: s => touched.add(s), emit: j => emitted.push(j) };
   try {
     const r = fn(ctx);
     if (touched.size) { db.exec('BEGIN'); try { for (const s of touched) put.run(s, JSON.stringify(state.tenants[s])); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; } version++; }
@@ -105,11 +107,12 @@ async function api(req, res, url) {
   return send(res, 404, { error: 'Not found' });
 }
 function statics(req, res, url) {
-  let f = path.normalize(path.join(pub, decodeURIComponent(url.pathname)));
-  if (f !== pub && !f.startsWith(pub + path.sep)) return send(res, 403, { error: 'Forbidden' });
+  const up = /^\/uploads\/([a-z0-9]{20}\.jpg)$/.exec(url.pathname);
+  let f = up ? path.join(photoDir, up[1]) : path.normalize(path.join(pub, decodeURIComponent(url.pathname)));
+  if (!up && f !== pub && !f.startsWith(pub + path.sep)) return send(res, 403, { error: 'Forbidden' });
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   if (!fs.existsSync(f)) return send(res, 404, 'Page not found', { 'content-type': 'text/plain' });
-  res.writeHead(200, { ...HEAD, 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' });
+  res.writeHead(200, { ...HEAD, 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': up ? 'public, max-age=31536000, immutable' : 'no-cache' });
   fs.createReadStream(f).pipe(res);
 }
 http.createServer(async (req, res) => {

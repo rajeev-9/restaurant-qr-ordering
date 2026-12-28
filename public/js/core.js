@@ -8,6 +8,13 @@ const text = (v, max, name, req = true) => { const s = String(v ?? '').trim().sl
 const phone = v => { const s = String(v ?? '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, ''); if (!/^[6-9]\d{9}$/.test(s)) bad('Enter a 10-digit mobile number.'); return s; };
 const num = (v, name, min = 0, max = 1e5) => { const n = Number(v); if (v === '' || v == null || !Number.isFinite(n) || n < min || n > max) bad(`Check ${name}.`); return Math.round(n); };
 const pass = v => { const s = String(v ?? ''); if (s.length < 8) bad('Use a password of at least 8 characters.'); return s; };
+/* A photo is an https link, a file this server saved, or a new upload (small JPEG made by the browser). */
+const photo = (v, old, ctx) => {
+  const s = String(v ?? '').trim(); if (!s.startsWith('data:')) return s && s === old ? s : url(s);
+  if (s === old) return s; // demo: unchanged
+  if (s.length > 180000 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(s)) bad('This photo could not be used. Try another JPG or PNG.');
+  return ctx.savePhoto ? ctx.savePhoto(s.slice(s.indexOf(',') + 1)) : s;
+};
 const url = v => { const s = String(v ?? '').trim(); if (!s) return ''; if (!/^https:\/\/[^\s"'<>]{4,300}$/.test(s)) bad('Photo link must start with https://'); return s; };
 export const ARTS = ['skewer', 'pizza', 'coffee', 'burger', 'pasta', 'fries', 'bowl', 'bread', 'sweet'];
 
@@ -116,8 +123,8 @@ export const core = {
       case 'restaurant.open': r.open = !r.open; return {};
       case 'menu.save': {
         const options = String(p.options || '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 12).map(l => { const m = /^(.{1,40}?)[\s:=,-]+₹?(\d{1,5})$/.exec(l); if (!m) bad(`Write toppings like "Extra cheese 40". Check: ${l.slice(0, 30)}`); return { name: m[1].trim(), price: +m[2] }; });
-        const v = { name: text(p.name, 60, 'the dish name'), cat: text(p.cat, 30, 'the section'), price: num(p.price, 'the price', 1), desc: text(p.desc, 160, '', false), veg: p.veg === 'veg' || p.veg === true, art: ARTS.includes(p.art) ? p.art : 'bowl', photo: url(p.photo) };
-        const m = r.menu.find(x => x.id === p.id), old = m?.options || []; v.options = options.map(o => ({ id: old.find(x => x.name === o.name)?.id || ctx.id(6), ...o })); if (m) Object.assign(m, v); else r.menu.push({ id: ctx.id(8), available: true, ...v }); return {};
+        const v = { name: text(p.name, 60, 'the dish name'), cat: text(p.cat, 30, 'the section'), price: num(p.price, 'the price', 1), desc: text(p.desc, 160, '', false), veg: p.veg === 'veg' || p.veg === true, art: ARTS.includes(p.art) ? p.art : 'bowl' };
+        const m = r.menu.find(x => x.id === p.id), old = m?.options || []; v.options = options.map(o => ({ id: old.find(x => x.name === o.name)?.id || ctx.id(6), ...o })); v.photo = photo(p.photo, m?.photo, ctx); if (m) Object.assign(m, v); else r.menu.push({ id: ctx.id(8), available: true, ...v }); return {};
       }
       case 'menu.delete': r.menu = r.menu.filter(x => x.id !== p.id); return {};
       case 'tables.set': { const n = num(p.count, 'the number of tables', 1, 200); if (r.tables.slice(n).some(t => openOrders(r, t.id).length)) bad('A table you are removing has an open bill.'); r.tables = Array.from({ length: n }, (_, i) => r.tables[i] || { id: String(i + 1), code: ctx.id(12) }); return {}; }

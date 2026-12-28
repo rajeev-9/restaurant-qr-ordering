@@ -33,6 +33,17 @@ export function csv(name, head, rows) {
   a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+/* Phone photos are 3-10 MB. This makes a small JPEG so the menu opens fast on mobile data. */
+export async function shrinkPhoto(file, max) {
+  let im; try { im = await createImageBitmap(file); } catch { throw new Error('This file is not a photo we can read. Use a JPG or PNG.'); }
+  for (let side = 720; side >= 240; side -= 120) {
+    const k = Math.min(1, side / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    for (const q of [.82, .7, .58]) { const d = c.toDataURL('image/jpeg', q); if (d.length <= max) return d; }
+  }
+  throw new Error('This photo is too detailed. Try another one.');
+}
+
 /* ---------- toast + dialog ---------- */
 export function toast(msg, bad) {
   let box = $('#toasts'); if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('role', 'status'); document.body.append(box); }
@@ -85,7 +96,7 @@ function remote(srv) {
 function local(core) {
   const K = core.key + ':state', S = core.key + ':session:' + APP, mem = {};
   const get = k => { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } };
-  const set = (k, v) => { try { localStorage.setItem(k, v); } catch { mem[k] = v; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch { if (get(k) !== null) throw new Error('This demo has no space left in the browser. Remove some photos and try again.'); mem[k] = v; } };
   const listeners = []; const ping = () => listeners.forEach(f => f());
   const ctx = () => ({
     now: Date.now(), demo: true, baseUrl: new URL('.', location.href).href, touch() {}, emit() {},

@@ -42,3 +42,5 @@ dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100vw - 20px))
 @media print{body{background:#fff}.side,.head,.noprint,.dbar{display:none!important}.frame{display:block}.qrs{grid-template-columns:repeat(3,1fr)}.qc{border:1px solid #ccc}.bill *{color:#000!important}dialog,dialog .bill{background:#fff}body:has(dialog[open]) #app{display:none}}
 *{scrollbar-width:thin;scrollbar-color:#5b4636 transparent}.cats,.side{scrollbar-width:none}.chead h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chead .btn,.chead .tag{flex:none}.chead .btn{padding:5px 12px}
 #lines .price{display:block}
+.photo{flex-wrap:nowrap;align-items:flex-start}.photo small{margin-top:8px}.up{position:relative;overflow:hidden}.f .up input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}.up:focus-within{outline:3px solid #ffd591;outline-offset:2px}[hidden]{display:none!important}
+@media(max-width:780px){.mrow{flex-wrap:wrap}.mrow .g{flex:1 1 55%}}
